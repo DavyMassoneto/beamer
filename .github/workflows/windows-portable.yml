@@ -24,3 +24,11 @@ jobs:
         with:
           name: beamer-portable
           path: out\*.zip
+      - name: Build installed app
+        shell: pwsh
+        working-directory: win_app
+        run: .\.venv\Scripts\python.exe -m PyInstaller --clean --noconfirm --distpath dist --workpath build build.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beamer-exe
+          path: win_app\dist\Beamer.exe

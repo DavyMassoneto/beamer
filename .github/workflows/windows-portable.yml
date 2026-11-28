@@ -1,0 +1,26 @@
+name: Windows portable build
+
+on:
+  push:
+    branches: [fix/windows-us-intl-accents]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Accent tests
+        run: |
+          python -m pip install PyNaCl
+          python -m unittest core.tests.test_us_international_accents -v
+      - name: Build portable
+        shell: pwsh
+        run: .\win_app\build_portable.ps1 -OutputDirectory "$env:GITHUB_WORKSPACE\out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beamer-portable
+          path: out\*.zip

@@ -1,0 +1,42 @@
+name: Windows test suite
+
+on:
+  push:
+    branches: [ci/caps-lock-win-suite]
+  workflow_dispatch:
+
+jobs:
+  suite:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ref: [pr/caps-lock-while-driving, main]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the requirements
+        run: python -m pip install -q -r win_app/requirements-win.txt
+      - name: Run the suite as the README does
+        shell: bash
+        working-directory: win_app
+        run: |
+          git rev-parse HEAD
+          python -m unittest discover -s tests -v > "$RUNNER_TEMP/suite.txt" 2>&1 || true
+          grep -E '^(ERROR|FAIL): ' "$RUNNER_TEMP/suite.txt" | sort > "$RUNNER_TEMP/failures.txt" || true
+          cat "$RUNNER_TEMP/failures.txt"
+          grep -E '^(Ran [0-9]+ tests|OK|FAILED)' "$RUNNER_TEMP/suite.txt"
+      - name: Run the Caps Lock and injector tests
+        shell: bash
+        working-directory: win_app
+        run: python -m unittest discover -s tests -p 'test_input_injector.py' -v 2>&1 | tail -n 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: suite-${{ strategy.job-index }}
+          path: |
+            ${{ runner.temp }}/suite.txt
+            ${{ runner.temp }}/failures.txt

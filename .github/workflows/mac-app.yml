@@ -1,0 +1,31 @@
+name: macOS app build
+
+on:
+  push:
+    branches: [fix/caps-lock-while-driving]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install the pinned Python
+        run: |
+          pin=tools/mac_runtime_pin.json
+          curl -fsSLo "$RUNNER_TEMP/python.pkg" "$(jq -er .source "$pin")"
+          echo "$(jq -er .package_sha256 "$pin")  $RUNNER_TEMP/python.pkg" | shasum -a 256 -c -
+          sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
+          /Library/Frameworks/Python.framework/Versions/3.12/bin/python3 -V
+      - name: Build the app
+        env:
+          BEAMER_SIGN_IDENTITY: "-"
+        run: ./mac_app/build_dmg.sh
+      - name: Zip the app
+        run: ditto -c -k --sequesterRsrc --keepParent mac_app/dist/Beamer.app "$RUNNER_TEMP/Beamer.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beamer-mac
+          path: ${{ runner.temp }}/Beamer.zip

@@ -22,7 +22,9 @@ jobs:
       - name: Build the app
         env:
           BEAMER_SIGN_IDENTITY: "-"
-        run: ./mac_app/build_dmg.sh
+        # cffi's wheels name their own builder's /Users/runner, which is this runner's home too, so
+        # the build's home-path check is pointed at the folder that holds this checkout instead.
+        run: HOME="$(dirname "$GITHUB_WORKSPACE")" ./mac_app/build_dmg.sh
       - name: Zip the app
         run: ditto -c -k --sequesterRsrc --keepParent mac_app/dist/Beamer.app "$RUNNER_TEMP/Beamer.zip"
       - uses: actions/upload-artifact@v4

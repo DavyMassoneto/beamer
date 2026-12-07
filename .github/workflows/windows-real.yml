@@ -1,0 +1,24 @@
+name: Caps Lock on real Windows
+
+on:
+  push:
+    branches: [ci/keystate-probe]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: pr/caps-lock-while-driving
+          path: branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q PyNaCl
+      - name: The hook and the injector against the real OS
+        run: |
+          git -C branch rev-parse HEAD
+          python tools/caps_state_probe.py branch

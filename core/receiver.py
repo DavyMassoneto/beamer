@@ -182,7 +182,8 @@ def _key_injector(link, injector):
     `caps_case`, each letter arrives in the case the sender's Caps Lock presses ask for (section
     7); an injector that would otherwise let this machine's own lock change that case has
     `inject_cased_key` for those keys. Any other pair's keys are typed as before the capability."""
-    both = "caps_case" in getattr(link, "caps", ()) and "caps_case" in getattr(link, "own_caps", ())
+    said = (getattr(link, "caps", None), getattr(link, "own_caps", None))
+    both = all(isinstance(caps, (frozenset, set, list, tuple)) and "caps_case" in caps for caps in said)
     return (getattr(injector, "inject_cased_key", None) if both else None) or injector.inject_key
 
 

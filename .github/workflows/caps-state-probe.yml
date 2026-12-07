@@ -1,0 +1,18 @@
+name: Caps Lock state probe
+
+on:
+  push:
+    branches: [ci/keystate-probe]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q PyNaCl
+      - name: What the injecting thread reads after its own Caps Lock press
+        run: python tools/caps_state_probe.py
